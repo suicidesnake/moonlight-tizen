@@ -1,0 +1,36 @@
+name: Build Q80T 120fps WGT
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: moonlight-q80t:local
+          build-args: |
+            BUILD_TYPE=release
+            FORCE_GAME_MODE=false
+
+      - name: Extract Moonlight.wgt
+        run: |
+          docker create --name extract moonlight-q80t:local
+          docker cp extract:/home/moonlight/Moonlight.wgt ./Moonlight-Q80T-120fps.wgt
+          docker rm extract
+          ls -lh Moonlight-Q80T-120fps.wgt
+
+      - name: Upload WGT artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moonlight-Q80T-120fps
+          path: Moonlight-Q80T-120fps.wgt
