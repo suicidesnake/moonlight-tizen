@@ -503,7 +503,7 @@ int MoonlightInstance::VidDecSetup(int videoFormat, int width, int height, int r
   s_VideoFormat = videoFormat;
   s_Width = width;
   s_Height = height;
-  s_Framerate = redrawRate;
+  s_Framerate = (redrawRate > 60) ? 60 : redrawRate;
 
   // Calculate frame duration from the frame rate
   s_frameDuration = TimeStamp(1.0 / (float)redrawRate);
@@ -538,7 +538,7 @@ int MoonlightInstance::VidDecSetup(int videoFormat, int width, int height, int r
   totalBytes = 0;
 
   // Ensure that StartupVidDecSetup is called every time when VidDecSetup is invoked to reinitialize the media pipeline
-  int initVidDec = StartupVidDecSetup(videoFormat, width, height, redrawRate, context, drFlags);
+  int initVidDec = StartupVidDecSetup(videoFormat, width, height, static_cast<int>(s_Framerate), context, drFlags);
 
   // Check and handle errors from video decoding configuration and propagating failures
   if (initVidDec != 0) {
